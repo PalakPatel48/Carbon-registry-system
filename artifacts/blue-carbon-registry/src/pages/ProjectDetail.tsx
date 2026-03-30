@@ -53,9 +53,9 @@ export function ProjectDetail() {
 
   // Queries
   const { data: project, isLoading: loadingProject } = useGetProject(projectId);
-  const { data: mrvData } = useGetMrvData(projectId, { query: { enabled: activeTab === "mrv" } });
-  const { data: voteSummary } = useGetVoteSummary(projectId, { query: { enabled: activeTab === "votes" } });
-  const { data: votesList } = useListVotes(projectId, { query: { enabled: activeTab === "votes" } });
+  const { data: mrvData } = useGetMrvData(projectId, { query: { enabled: activeTab === "mrv" } as any });
+  const { data: voteSummary } = useGetVoteSummary(projectId, { query: { enabled: activeTab === "votes" } as any });
+  const { data: votesList } = useListVotes(projectId, { query: { enabled: activeTab === "votes" } as any });
 
   // Mutations
   const mrvMutation = useSubmitMrvData({
