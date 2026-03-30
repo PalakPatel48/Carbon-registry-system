@@ -73,7 +73,7 @@ export function Dashboard() {
         className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"
       >
         {statCards.map((card, i) => (
-          <motion.variants key={i} variants={itemVariants}>
+          <motion.div key={i} variants={itemVariants}>
             <div className="bg-card p-6 rounded-2xl border shadow-[0_4px_20px_-4px_rgba(0,0,0,0.05)] hover:shadow-[0_8px_30px_-4px_rgba(0,0,0,0.1)] transition-all duration-300 hover:-translate-y-1 relative overflow-hidden group">
               <div className="flex justify-between items-start">
                 <div>
@@ -86,7 +86,7 @@ export function Dashboard() {
               </div>
               <div className={`absolute -bottom-4 -right-4 w-24 h-24 ${card.bg} rounded-full opacity-20 blur-2xl group-hover:blur-xl transition-all duration-500`} />
             </div>
-          </motion.variants>
+          </motion.div>
         ))}
       </motion.div>
 

@@ -3,7 +3,7 @@ import { useListProjects, useCreateProject } from "@workspace/api-client-react";
 import { Link } from "wouter";
 import { useQueryClient } from "@tanstack/react-query";
 import { motion, AnimatePresence } from "framer-motion";
-import { MapPin, Plus, Calendar, AlertCircle } from "lucide-react";
+import { MapPin, Plus, Calendar, AlertCircle, Leaf } from "lucide-react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
