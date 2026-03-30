@@ -1,22 +1,29 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Blue Carbon Registry API - Blockchain-based carbon offset project management
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: stakeholders
+    description: Stakeholder management
+  - name: projects
+    description: Carbon project management
+  - name: mrv
+    description: Measurement, Reporting, Verification data
+  - name: votes
+    description: POPI voting system
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +31,339 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /users/register:
+    post:
+      operationId: registerStakeholder
+      tags: [stakeholders]
+      summary: Register a new stakeholder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateStakeholder"
+      responses:
+        "201":
+          description: Stakeholder created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stakeholder"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /users:
+    get:
+      operationId: listStakeholders
+      tags: [stakeholders]
+      summary: List all stakeholders
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [company, NGO, community]
+        - name: verified
+          in: query
+          schema:
+            type: boolean
+      responses:
+        "200":
+          description: List of stakeholders
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Stakeholder"
+
+  /users/{id}:
+    get:
+      operationId: getStakeholder
+      tags: [stakeholders]
+      summary: Get stakeholder by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Stakeholder found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stakeholder"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /users/{id}/verify:
+    put:
+      operationId: verifyStakeholder
+      tags: [stakeholders]
+      summary: Verify a stakeholder
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Stakeholder verified
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Stakeholder"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /projects:
+    post:
+      operationId: createProject
+      tags: [projects]
+      summary: Create a new project
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProject"
+      responses:
+        "201":
+          description: Project created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    get:
+      operationId: listProjects
+      tags: [projects]
+      summary: List all projects
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, verified, active, flagged]
+      responses:
+        "200":
+          description: List of projects
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Project"
+
+  /projects/{id}:
+    get:
+      operationId: getProject
+      tags: [projects]
+      summary: Get project by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Project found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateProject
+      tags: [projects]
+      summary: Update project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProject"
+      responses:
+        "200":
+          description: Project updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Project"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /projects/{id}/mrv:
+    post:
+      operationId: submitMrvData
+      tags: [mrv]
+      summary: Submit MRV measurement data
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMrvData"
+      responses:
+        "201":
+          description: MRV data submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MrvData"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    get:
+      operationId: getMrvData
+      tags: [mrv]
+      summary: Get MRV data for a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: MRV data list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MrvData"
+
+  /projects/{id}/vote:
+    post:
+      operationId: submitVote
+      tags: [votes]
+      summary: Submit POPI vote for a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateVote"
+      responses:
+        "201":
+          description: Vote submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Vote"
+        "400":
+          description: Bad request or already voted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /projects/{id}/votes:
+    get:
+      operationId: listVotes
+      tags: [votes]
+      summary: List all votes for a project
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Vote list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Vote"
+
+  /projects/{id}/votes/summary:
+    get:
+      operationId: getVoteSummary
+      tags: [votes]
+      summary: Get vote summary with confirm/flag percentages
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Vote summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VoteSummary"
+
+  /stats:
+    get:
+      operationId: getDashboardStats
+      tags: [projects]
+      summary: Get dashboard statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +374,300 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Stakeholder:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        type:
+          type: string
+          enum: [company, NGO, community]
+        email:
+          type: string
+        verified:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - type
+        - email
+        - verified
+        - createdAt
+
+    CreateStakeholder:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [company, NGO, community]
+        email:
+          type: string
+      required:
+        - name
+        - type
+        - email
+
+    Project:
+      type: object
+      properties:
+        id:
+          type: integer
+        projectName:
+          type: string
+        location:
+          type: string
+        carbonOffsetType:
+          type: string
+          enum: [mangrove, seagrass, coastal]
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+          nullable: true
+        status:
+          type: string
+          enum: [pending, verified, active, flagged]
+        carbonCaptured:
+          type: number
+          format: float
+        stakeholderIds:
+          type: array
+          items:
+            type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - projectName
+        - location
+        - carbonOffsetType
+        - startDate
+        - status
+        - carbonCaptured
+        - stakeholderIds
+        - createdAt
+
+    CreateProject:
+      type: object
+      properties:
+        projectName:
+          type: string
+        location:
+          type: string
+        carbonOffsetType:
+          type: string
+          enum: [mangrove, seagrass, coastal]
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+          nullable: true
+        carbonCaptured:
+          type: number
+          format: float
+        stakeholderIds:
+          type: array
+          items:
+            type: integer
+      required:
+        - projectName
+        - location
+        - carbonOffsetType
+        - startDate
+        - carbonCaptured
+
+    UpdateProject:
+      type: object
+      properties:
+        projectName:
+          type: string
+        location:
+          type: string
+        carbonOffsetType:
+          type: string
+          enum: [mangrove, seagrass, coastal]
+        startDate:
+          type: string
+          format: date
+        endDate:
+          type: string
+          format: date
+          nullable: true
+        status:
+          type: string
+          enum: [pending, verified, active, flagged]
+        carbonCaptured:
+          type: number
+          format: float
+        stakeholderIds:
+          type: array
+          items:
+            type: integer
+
+    MrvData:
+      type: object
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        date:
+          type: string
+          format: date
+        measurementData:
+          type: object
+          additionalProperties: true
+        verifiedBy:
+          type: array
+          items:
+            type: integer
+        hash:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - projectId
+        - date
+        - measurementData
+        - verifiedBy
+        - hash
+        - createdAt
+
+    CreateMrvData:
+      type: object
+      properties:
+        date:
+          type: string
+          format: date
+        measurementData:
+          type: object
+          additionalProperties: true
+        submittedBy:
+          type: integer
+      required:
+        - date
+        - measurementData
+
+    Vote:
+      type: object
+      properties:
+        id:
+          type: integer
+        projectId:
+          type: integer
+        userId:
+          type: integer
+        voteType:
+          type: string
+          enum: [confirm, flag]
+        comment:
+          type: string
+          nullable: true
+        hash:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+      required:
+        - id
+        - projectId
+        - userId
+        - voteType
+        - hash
+        - timestamp
+
+    CreateVote:
+      type: object
+      properties:
+        userId:
+          type: integer
+        voteType:
+          type: string
+          enum: [confirm, flag]
+        comment:
+          type: string
+          nullable: true
+      required:
+        - userId
+        - voteType
+
+    VoteSummary:
+      type: object
+      properties:
+        projectId:
+          type: integer
+        totalVotes:
+          type: integer
+        confirmVotes:
+          type: integer
+        flagVotes:
+          type: integer
+        confirmPercent:
+          type: number
+        flagPercent:
+          type: number
+        projectStatus:
+          type: string
+          enum: [pending, verified, active, flagged]
+      required:
+        - projectId
+        - totalVotes
+        - confirmVotes
+        - flagVotes
+        - confirmPercent
+        - flagPercent
+        - projectStatus
+
+    DashboardStats:
+      type: object
+      properties:
+        totalProjects:
+          type: integer
+        verifiedProjects:
+          type: integer
+        flaggedProjects:
+          type: integer
+        pendingProjects:
+          type: integer
+        activeProjects:
+          type: integer
+        totalCarbonCaptured:
+          type: number
+        totalStakeholders:
+          type: integer
+        totalMrvEntries:
+          type: integer
+        totalVotes:
+          type: integer
+      required:
+        - totalProjects
+        - verifiedProjects
+        - flaggedProjects
+        - pendingProjects
+        - activeProjects
+        - totalCarbonCaptured
+        - totalStakeholders
+        - totalMrvEntries
+        - totalVotes
